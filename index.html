@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WORKING BB</title>
+    <style>
+        /* Преміальний стиль Хрому та Металіку */
+        :root {
+            --bg-color: #f0f2f5;
+            --chrome-light: linear-gradient(180deg, #ffffff 0%, #e6e8ec 100%);
+            --chrome-dark: linear-gradient(180deg, #9da4b0 0%, #6b7280 100%);
+            --chrome-header: linear-gradient(90deg, #d1d5db, #9ca3af);
+            --text-main: #374151;
+            --text-accent: #111827;
+            --border-metal: 1px solid #c4c9d4;
+            --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.03);
+            --shadow-inset: inset 0 2px 4px rgba(0,0,0,0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            transition: all 0.25s ease-in-out;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding-top: 85px;
+            overflow-x: hidden;
+        }
+
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background: var(--chrome-header);
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 25px;
+            z-index: 1000;
+            border-bottom: 1px solid #8991a1;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: #1a1f2c;
+            text-shadow: 1px 1px 0px rgba(255,255,255,0.6);
+        }
+
+        .menu-btn {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 24px;
+            height: 16px;
+            cursor: pointer;
+            z-index: 1002;
+        }
+
+        .menu-btn span {
+            display: block;
+            width: 100%;
+            height: 2px;
+            background-color: #1a1f2c;
+            border-radius: 1px;
+        }
+
+        .menu-btn.open span:nth-child(1) {
+            transform: translateY(7px) rotate(45deg);
+        }
+        .menu-btn.open span:nth-child(2) {
+            opacity: 0;
+        }
+        .menu-btn.open span:nth-child(3) {
+            transform: translateY(-7px) rotate(-45deg);
+        }
+
+        nav {
+            position: fixed;
+            top: 60px;
+            right: -100%;
+            width: 260px;
+            height: calc(100vh - 60px);
+            background: linear-gradient(180deg, #d1d5db 0%, #b2b8c2 100%);
+            box-shadow: -10px 10px 30px rgba(0,0,0,0.05);
+            z-index: 1001;
+            display: flex;
+            flex-direction: column;
+            padding: 30px 20px;
+            border-left: 1px solid #9ca3af;
+        }
+
+        nav.open {
+            right: 0;
+        }
+
+        nav a {
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 600;
+            color: #1f2937;
+            padding: 12px 20px;
+            margin-bottom: 12px;
+            border-radius: 6px;
+            background: #f3f4f6;
+            border: 1px solid #d1d5db;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        nav a:hover, nav a.active {
+            background: var(--chrome-dark);
+            color: #fff;
+            border-color: #4b5563;
+            box-shadow: var(--shadow-inset);
+        }
+
+        .page {
+            display: none;
+            max-width: 680px;
+            margin: 25px auto;
+            padding: 0 20px;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #4b5563;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 1.5px;
+            background-color: #9ca3af;
+        }
+
+        .vacancy-card {
+            background: var(--chrome-light);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 18px;
+            box-shadow: var(--shadow-soft);
+            border: var(--border-metal);
+        }
+
+        .vacancy-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-accent);
+            margin-bottom: 6px;
+        }
+
+        .vacancy-salary {
+            font-size: 15px;
+            font-weight: 600;
+            color: #16a34a;
+            margin-bottom: 10px;
+        }
+
+        .vacancy-suitable {
+            font-size: 11px;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            text-decoration: none;
+            border: 1px solid #bfc5d1;
+            border-radius: 5px;
+            cursor: pointer;
+            background: #ffffff;
+            color: #4b5563;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            letter-spacing: 0.5px;
+        }
+
+        .btn:hover {
+            background: var(--chrome-dark);
+            color: #ffffff;
+            border-color: #6b7280;
+        }
+
+        .btn-back {
+            margin-bottom: 20px;
+            padding: 8px 15px;
+            font-size: 12px;
+            background: transparent;
+            border-color: #9ca3af;
+        }
+
+.btn-tg-link {
+    display: block;
+    background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+    color: white !important;
+    text-decoration: none !important;
+    width: 100%;
+    text-align: center;
+    margin-top: 20px;
+    padding: 14px 0;
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-radius: 5px;
+    box-shadow: 0 4px 12px rgba(3, 105, 161, 0.2);
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.btn-tg-link:active {
+    background: linear-gradient(180deg, #0369a1 0%, #075985 100%);
+    box-shadow: var(--shadow-inset);
+}
+
+
+        .detail-container {
+            background: var(--chrome-light);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--shadow-soft);
+            border: var(--border-metal);
+        }
+
+        .detail-desc {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #4b5563;
+            margin: 20px 0;
+            white-space: pre-line;
+        }
+
+        .review-card {
+            background: var(--chrome-light);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow-soft);
+            border: var(--border-metal);
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #d1d5db;
+            padding-bottom: 6px;
+        }
+
+        .review-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-accent);
+        }
+
+        .review-rating {
+            background: #4b5563;
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .review-text {
+            font-size: 13px;
+            font-style: italic;
+            line-height: 1.5;
+            color: #4b5563;
+        }
+
+        .about-box {
+            background: var(--chrome-light);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--shadow-soft);
+            border: var(--border-metal);
+            text-align: center;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .about-box p {
+            margin-bottom: 15px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #6b7280;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            margin: 5px;
+            letter-spacing: 0.5px;
+        }
+
+        .loader {
+            text-align: center;
+            font-size: 14px;
+            color: #9ca3af;
+            padding: 30px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">WORKING BB</div>
+        <div class="menu-btn" id="menuBtn">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </header>
+
+    <nav id="navMenu">
+        <a href="#" class="nav-link active" data-page="home">Головна</a>
+        <a href="#" class="nav-link" data-page="reviews">Відгуки</a>
+        <a href="#" class="nav-link" data-page="about">Про нас</a>
+    </nav>
+
+    <div id="home" class="page active">
+        <h2>Актуальні вакансії</h2>
+        <div id="vacancies-list">
+            <div class="loader">Оновлення списку...</div>
+        </div>
+    </div>
+
+    <div id="vacancy-details" class="page">
+        <button class="btn btn-back" onclick="showPage('home')">← Назад до списку</button>
+        <div class="detail-container" id="details-content"></div>
+    </div>
+
+    <div id="reviews" class="page">
+        <h2>Відгуки нашої команди</h2>
+        <div id="reviews-list">
+            <div class="loader">Завантаження відгуків...</div>
+        </div>
+    </div>
+
+    <div id="about" class="page">
+        <h2>Про компанію</h2>
+        <div class="about-box">
+            <p><strong>WORKING BB</strong> — це закритий елітний клуб та інноваційна платформа для пошуку високооплачуваної та перспективної роботи. Ми відбираємо лише перевірені пропозиції від надійних партнерів, гарантуючи конфіденційність, безпеку та стабільний фінансовий зріст для кожного учасника нашої спільноти.</p>
+            <p>Наша мета — забезпечити ідеальний метч між роботодавцем та амбітним співробітником. Ми відійшли від стандартних застарілих платформ і створили гнучку екосистему, яка керується в реальному часі.</p>
+            <div><span class="badge">Елітні стандарти</span> <span class="badge">Швидкий старт</span></div>
+        </div>
+    </div>
+
+    <script>
+        const vacanciesCsvUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS9VT6uVwOJ6g5gwaMxqPqzvMwrePu-iK2sY7ol919pJz2D4de3erkeXHVTg5-KO96sZJzOgUma2U86/pub?gid=0&single=true&output=csv";
+        const reviewsCsvUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS9VT6uVwOJ6g5gwaMxqPqzvMwrePu-iK2sY7ol919pJz2D4de3erkeXHVTg5-KO96sZJzOgUma2U86/pub?gid=122067283&single=true&output=csv";
+        const telegramLink = "https://t.me/+U0Z5EDTxBIc5ZjEy";
+
+
+        let globalVacancies = [];
+
+        const menuBtn = document.getElementById('menuBtn');
+        const navMenu = document.getElementById('navMenu');
+
+        menuBtn.addEventListener('click', () => {
+            menuBtn.classList.toggle('open');
+            navMenu.classList.toggle('open');
+        });
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+
+            const targetPage = document.getElementById(pageId);
+            if(targetPage) targetPage.classList.add('active');
+
+            const targetLink = document.querySelector(`.nav-link[data-page="${pageId}"]`);
+            if(targetLink) targetLink.classList.add('active');
+            
+            menuBtn.classList.remove('open');
+            navMenu.classList.remove('open');
+            window.scrollTo(0,0);
+        }
+
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const page = link.getAttribute('data-page');
+                showPage(page);
+            });
+        });
+
+        // НАДІЙНИЙ ПАРСЕР CSV (Враховує коми всередині лапок та переноси Enter)
+        function parseCSV(text) {
+            let p = '', r = [];
+            let q = false; 
+            let row = [''];
+            
+            // Заміна можливих збоїв з Windows \r\n на звичайний \n
+            text = text.replace(/\r\n/g, '\n');
+
+            for (let i = 0; i < text.length; i++) {
+                let c = text[i];
+                let next = text[i+1];
+                
+                if (c === '"') {
+                    if (q && next === '"') { row[row.length - 1] += '"'; i++; }
+                    else { q = !q; }
+                } else if (c === ',' && !q) {
+                    row.push('');
+                } else if (c === '\n' && !q) {
+                    r.push(row);
+                    row = [''];
+                } else {
+                    row[row.length - 1] += c;
+                }
+            }
+            if (row.length > 1 || row[0] !== '') { r.push(row); }
+            
+            const headers = r[0].map(h => h.trim());
+            const result = [];
+            
+            for (let i = 1; i < r.length; i++) {
+                if (r[i].length === 1 && r[i][0] === '') continue;
+                const obj = {};
+                headers.forEach((header, index) => {
+                    obj[header] = r[i][index] ? r[i][index].trim() : '';
+                });
+                result.push(obj);
+            }
+            return result;
+        }
+
+        // Завантаження ВАКАНСІЙ з анти-кешем
+        async function loadVacancies() {
+            try {
+                // Додаємо випадковий параметр часу, щоб обійти кеш браузера
+                const antiCacheUrl = vacanciesCsvUrl + "&_cb=" + new Date().getTime();
+                const response = await fetch(antiCacheUrl);
+                const dataText = await response.text();
+                globalVacancies = parseCSV(dataText);
+                
+                const container = document.getElementById('vacancies-list');
+                container.innerHTML = '';
+
+                if(globalVacancies.length === 0) {
+                    container.innerHTML = '<div class="loader">Наразі немає відкритих вакансій.</div>';
+                    return;
+                }
+
+                globalVacancies.forEach((vacancy, index) => {
+                    const title = vacancy['Назва'] || 'Без назви';
+                    const salary = vacancy['Зарплата'] || 'Уточнюйте';
+                    const suitable = vacancy['Кому підходить'] || '';
+
+                    const card = document.createElement('div');
+                    card.className = 'vacancy-card';
+                    card.innerHTML = `
+                        <div class="vacancy-title">${title}</div>
+                        <div class="vacancy-salary">${salary}</div>
+                        <div class="vacancy-suitable">${suitable}</div>
+                        <button class="btn" onclick="openVacancyDetails(${index})">Детальніше</button>
+                    `;
+                    container.appendChild(card);
+                });
+
+            } catch (error) {
+                console.error(error);
+                document.getElementById('vacancies-list').innerHTML = '<div class="loader" style="color:red;">Помилка завантаження даних. Помилка мережі або кешу.</div>';
+            }
+        }
+
+        function openVacancyDetails(index) {
+            const vacancy = globalVacancies[index];
+            const container = document.getElementById('details-content');
+            
+            const title = vacancy['Назва'] || 'Без назви';
+            const salary = vacancy['Зарплата'] || 'Уточнюйте';
+            const description = vacancy['Опис'] || 'Опис відсутній';
+            const suitable = vacancy['Кому підходить'] || '';
+
+            container.innerHTML = `
+                <div class="vacancy-title" style="font-size:22px;">${title}</div>
+                <div class="vacancy-salary" style="font-size:18px; margin-bottom:4px;">${salary}</div>
+                <div class="vacancy-suitable" style="margin-bottom:15px;"><strong>Кому підходить:</strong> ${suitable}</div>
+                <hr style="border:0; border-top:1px solid #d1d5db;">
+                <div class="detail-desc">${description}</div>
+
+
+<a href="https://t.me/+U0Z5EDTxBIc5ZjEy"
+ target="_blank" rel="noopener noreferrer" class="btn-tg-link">Звʼязатись з роботодавцем</a>
+
+
+            `;
+
+            showPage('vacancy-details');
+        }
+
+        // Завантаження ВІДГУКІВ з анти-кешем
+        async function loadReviews() {
+            try {
+                const antiCacheUrl = reviewsCsvUrl + "&_cb=" + new Date().getTime();
+                const response = await fetch(antiCacheUrl);
+                const dataText = await response.text();
+                const reviews = parseCSV(dataText);
+                
+                const container = document.getElementById('reviews-list');
+                container.innerHTML = '';
+
+                if(reviews.length === 0) {
+                    container.innerHTML = '<div class="loader">Відгуків ще немає.</div>';
+                    return;
+                }
+
+                reviews.forEach(review => {
+                    const name = review['Прізвище імʼя'] || 'Анонім';
+                    const text = review['Відгук'] || '';
+                    let rating = review['Оцінка'] || '10/10';
+                    
+                    if(!rating.includes('/')) {
+                        rating = rating + '/10';
+                    }
+
+                    const card = document.createElement('div');
+                    card.className = 'review-card';
+                    card.innerHTML = `
+                        <div class="review-header">
+                            <span class="review-name">${name}</span>
+                            <span class="review-rating">${rating}</span>
+                        </div>
+                        <div class="review-text">“${text}”</div>
+                    `;
+                    container.appendChild(card);
+                });
+
+            } catch (error) {
+                console.error(error);
+                document.getElementById('reviews-list').innerHTML = '<div class="loader" style="color:red;">Помилка завантаження відгуків.</div>';
+            }
+        }
+
+        window.onload = function() {
+            loadVacancies();
+            loadReviews();
+        };
+    </script>
+</body>
+</html>
